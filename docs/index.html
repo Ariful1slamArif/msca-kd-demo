@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSCA-KD: Imbalance-Aware Knowledge Distillation for Pediatric Periapical Radiograph Classification</title>
+  <meta name="description" content="In-browser demo of MSCA-KD, a compact student network for 5-class classification of pediatric periapical dental radiographs.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <p class="kicker">Final-year project &middot; Dept. of CSE, Daffodil International University</p>
+    <h1>MSCA-KD: Imbalance-Aware Knowledge Distillation for Pediatric Periapical Radiograph Classification</h1>
+    <p class="lead">A compact MSCA-MobileNetV4 student, distilled from a ConvNeXt-Tiny teacher, classifies pediatric periapical (IOPA) X-rays into five classes. It runs entirely in your browser.</p>
+    <nav class="links">
+      <a href="#" aria-disabled="true" title="Paper link coming soon">Paper (coming soon)</a>
+      <a href="https://github.com/Ariful1slamArif/msca-kd-demo">GitHub repository</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================================================== Demo -->
+  <section id="demo" class="wrap">
+    <h2>Live demo</h2>
+    <p class="privacy"><strong>Your image never leaves your device.</strong> All processing and inference run locally in the browser. Nothing is uploaded to any server.</p>
+
+    <div id="status" class="status" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="status-text">Loading model&hellip;</span>
+      <progress id="status-progress" max="1" value="0"></progress>
+    </div>
+
+    <div class="demo-grid">
+      <div>
+        <label id="drop" class="drop" for="file" tabindex="0">
+          <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+          <span class="drop-main">Drop a periapical X-ray here</span>
+          <span class="drop-sub">or click to choose a PNG or JPG file</span>
+        </label>
+        <figure id="preview" class="preview" hidden>
+          <canvas id="preview-canvas" width="256" height="256" aria-label="Preprocessed input image"></canvas>
+          <figcaption>Network input after preprocessing (grayscale, CLAHE, padded, 256&times;256)</figcaption>
+        </figure>
+      </div>
+
+      <div id="result" class="result" aria-live="polite">
+        <p class="placeholder">Choose an image to see the prediction.</p>
+      </div>
+    </div>
+
+    <p class="note">The demo runs the exact model behind the reported hold-out results: the five fold models of MSCA-KD, each applied to the image and its horizontal flip, with the ten softmax outputs averaged (10 forward passes per image, 30.56&nbsp;MB model file).</p>
+  </section>
+
+  <!-- ===================================================== Results -->
+  <section id="results" class="wrap">
+    <h2>Results</h2>
+    <p>Hold-out test set: 278 images never used for training or model selection. Predictions are the average of the five fold models with horizontal-flip test-time augmentation.</p>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-value">0.8165</span><span class="stat-label">Accuracy</span></div>
+      <div class="stat"><span class="stat-value">0.8264</span><span class="stat-label">Balanced accuracy</span></div>
+      <div class="stat"><span class="stat-value">0.8163</span><span class="stat-label">Macro-F1</span></div>
+      <div class="stat"><span class="stat-value">0.9601</span><span class="stat-label">Macro AUC</span></div>
+    </div>
+
+    <h3>Per-class results (MSCA-KD, hold-out test)</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>Specificity</th><th>F1</th><th>AUC<sup>*</sup></th><th>Support</th></tr></thead>
+        <tbody>
+          <tr><td>Extraction</td><td>0.954</td><td>0.922</td><td>0.979</td><td>0.938</td><td>0.975</td><td>90</td></tr>
+          <tr><td>Caries</td><td>0.630</td><td>0.708</td><td>0.913</td><td>0.667</td><td>0.914</td><td>48</td></tr>
+          <tr><td>Crowned</td><td>0.820</td><td>0.714</td><td>0.947</td><td>0.763</td><td>0.963</td><td>70</td></tr>
+          <tr><td>Normal</td><td>0.725</td><td>0.787</td><td>0.939</td><td>0.755</td><td>0.951</td><td>47</td></tr>
+          <tr><td>Root canal</td><td>0.920</td><td>1.000</td><td>0.992</td><td>0.958</td><td>0.997</td><td>23</td></tr>
+        </tbody>
+        <tfoot><tr><td>Macro average</td><td>0.810</td><td>0.826</td><td>&ndash;</td><td>0.816</td><td>0.960</td><td>278</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="caption">Specificity is computed from the confusion matrix below. Extraction vs. non-extraction: sensitivity 0.922, specificity 0.979 (4 false extraction calls out of 188 non-extraction images).<br><sup>*</sup> Per-class AUC: reported in the paper.</p>
+
+    <figure class="figure">
+      <img src="assets/confusion_matrix_test.png" alt="Confusion matrix of MSCA-KD on the hold-out test set. Rows are true classes and columns predicted classes: Extraction 83 of 90 correct, Caries 34 of 48, Crowned 50 of 70, Normal 37 of 47, Root canal 23 of 23." width="1200" height="1000" loading="lazy">
+      <figcaption>Confusion matrix on the hold-out test set (counts and row-normalised rates).</figcaption>
+    </figure>
+
+    <h3>Ablation (hold-out test)</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Model</th><th>Accuracy</th><th>Balanced acc.</th><th>Macro-F1</th><th>Macro AUC</th></tr></thead>
+        <tbody>
+          <tr><td>Teacher (ConvNeXt-T)</td><td>0.8129</td><td>0.8151</td><td>0.8124</td><td>0.9578</td></tr>
+          <tr><td>S0: plain MobileNetV4-S</td><td>0.7842</td><td>0.7971</td><td>0.7871</td><td>0.9567</td></tr>
+          <tr><td>S1: MSCA, no KD</td><td>0.7986</td><td>0.8151</td><td>0.8031</td><td>0.9603</td></tr>
+          <tr class="ours"><td>S2: MSCA-KD (ours)</td><td>0.8165</td><td>0.8264</td><td>0.8163</td><td>0.9601</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5-fold cross-validation (validation folds, mean &plusmn; std)</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Model</th><th>Accuracy</th><th>Balanced acc.</th><th>Macro-F1</th><th>Macro AUC</th></tr></thead>
+        <tbody>
+          <tr><td>Teacher (ConvNeXt-T)</td><td>0.8061 &plusmn; 0.0170</td><td>0.8111 &plusmn; 0.0157</td><td>0.8028 &plusmn; 0.0188</td><td>0.9481 &plusmn; 0.0104</td></tr>
+          <tr><td>S0: plain MobileNetV4-S</td><td>0.7788 &plusmn; 0.0372</td><td>0.7848 &plusmn; 0.0377</td><td>0.7783 &plusmn; 0.0384</td><td>0.9377 &plusmn; 0.0084</td></tr>
+          <tr><td>S1: MSCA, no KD</td><td>0.7692 &plusmn; 0.0219</td><td>0.7777 &plusmn; 0.0275</td><td>0.7728 &plusmn; 0.0224</td><td>0.9345 &plusmn; 0.0103</td></tr>
+          <tr class="ours"><td>S2: MSCA-KD (ours)</td><td>0.7788 &plusmn; 0.0234</td><td>0.7865 &plusmn; 0.0224</td><td>0.7788 &plusmn; 0.0215</td><td>0.9427 &plusmn; 0.0073</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Teacher vs. student</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th></th><th>Teacher (ConvNeXt-T)</th><th>Student (MSCA-MobileNetV4-S)</th></tr></thead>
+        <tbody>
+          <tr><td>Parameters</td><td>27.82 M</td><td>1.52 M</td></tr>
+          <tr><td>Size (fp32)</td><td>111.3 MB</td><td>6.1 MB</td></tr>
+          <tr><td>GFLOPs (256&times;256)</td><td>11.64</td><td>0.52</td></tr>
+          <tr><td>Hold-out accuracy</td><td>0.8129</td><td>0.8165</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Parameters, size and GFLOPs are per network. Hold-out accuracy is for the 5-fold ensemble of each model.</p>
+
+    <div class="reported">
+      <h3>Reported in the paper (Colab T4 GPU / 2-core CPU)</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th></th><th>Teacher (ConvNeXt-T)</th><th>Student (MSCA-MobileNetV4-S)</th></tr></thead>
+          <tbody>
+            <tr><td>Inference time, GPU (T4, batch 1)</td><td>7.57 ms</td><td>7.66 ms</td></tr>
+            <tr><td>Inference time, CPU (2 cores, batch 1)</td><td>158.4 ms</td><td>25.2 ms</td></tr>
+            <tr><td>Expected calibration error (ECE)</td><td>&ndash;</td><td>0.052</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Inference times are per network. These are measurements from the paper, not from this page. The in-browser time shown in the demo runs all ten forward passes of the ensemble on your device.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== Method -->
+  <section id="method" class="wrap">
+    <h2>Method</h2>
+
+    <ol class="pipeline" aria-label="Inference pipeline">
+      <li>Periapical X-ray</li>
+      <li>Grayscale + CLAHE</li>
+      <li>Pad to square, resize 288 &rarr; 256</li>
+      <li>MSCA-MobileNetV4 &times; 5 folds, image + flip</li>
+      <li>Average probabilities</li>
+    </ol>
+
+    <ul class="method-list">
+      <li><strong>Teacher:</strong> ConvNeXt-Tiny (ImageNet-22k pretrained), fine-tuned separately on each fold.</li>
+      <li><strong>Student:</strong> a MobileNetV4-Conv-Small backbone with multi-scale aggregation of stride 8, 16 and 32 features, coordinate attention at each scale, learnable GeM pooling, and a hierarchical head (5 classes plus an auxiliary extraction vs. non-extraction output).</li>
+      <li><strong>Distillation:</strong> decoupled knowledge distillation on z-score standardised logits with class-balanced weighting, plus an embedding-level feature loss. Each student learns only from the teacher of its own fold.</li>
+      <li><strong>Class imbalance:</strong> logit-adjusted cross-entropy for teacher and student, with model selection on macro-F1.</li>
+      <li><strong>Evaluation:</strong> a stratified hold-out test set (15%), then stratified 5-fold cross-validation on the rest.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="disclaimer">Research demo only. Not for clinical diagnosis.</p>
+    <p>Ariful Islam and Rezaul Islam &middot; Supervisor: Dr. Md. Zahid Hasan, Professor &middot; Co-supervisor: Dr. Md. Abbas Ali Khan, Assistant Professor</p>
+    <p>Department of Computer Science and Engineering, Daffodil International University &middot; 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>

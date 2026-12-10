@@ -1,0 +1,34 @@
+# Private source material: notebook, checkpoints, results, split lists (never commit)
+_source/
+
+# Local test images from the private dataset (never commit)
+local_test/
+
+# Datasets and model checkpoints
+data/
+dataset/
+datasets/
+*.pth
+*.pt
+*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large or temporary outputs
+outputs/
+runs/
+*.npy
+*.npz
+*.bin
+*.log
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

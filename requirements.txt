@@ -1,0 +1,10 @@
+# For re-exporting and verifying the ONNX model (not needed to run the website).
+# CPU PyTorch: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+timm==1.0.31
+onnx
+onnxscript
+onnxruntime
+opencv-python
+numpy
