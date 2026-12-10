@@ -77,9 +77,11 @@ https://colab.research.google.com/drive/1N76h93X6RcedWBniJYoA-76D0zibyCcC
 
 The dataset is private under the project's ethics approval and patient consent. No dataset images are included in this repository or on the website.
 
-## Team
+## Contributors
 
-Ariful Islam and Rezaul Islam
-Supervisor: Dr. Md. Zahid Hasan, Professor
-Co-supervisor: Dr. Md. Abbas Ali Khan, Assistant Professor
-Department of Computer Science and Engineering, Daffodil International University, 2026
+1. Ariful Islam ([@Ariful1slamArif](https://github.com/Ariful1slamArif))
+2. Rezaul Islam ([@rezaulislam83](https://github.com/rezaulislam83))
+
+- Supervisor: Dr. Md. Zahid Hasan, Professor
+- Co-supervisor: Dr. Md. Abbas Ali Khan, Assistant Professor
+- Department of Computer Science and Engineering, Daffodil International University, 2026
