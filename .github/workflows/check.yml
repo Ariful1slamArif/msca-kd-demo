@@ -1,0 +1,42 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python sources
+        run: python -m py_compile src/*.py scripts/*.py
+
+      - name: Check demo site files
+        run: |
+          test -f docs/index.html
+          ls docs/js/*.js
+          test -f docs/model/student.onnx
+
+      - name: Install ONNX Runtime
+        run: pip install onnxruntime numpy
+
+      - name: Run the ONNX model once
+        shell: python
+        run: |
+          import numpy as np
+          import onnxruntime as ort
+
+          session = ort.InferenceSession("docs/model/student.onnx")
+          name = session.get_inputs()[0].name
+          probs = session.run(None, {name: np.zeros((1, 3, 256, 256), np.float32)})[0]
+          print("output:", probs)
+          assert probs.shape == (1, 5), f"expected (1, 5), got {probs.shape}"
+          assert abs(float(probs.sum()) - 1.0) < 1e-3, f"softmax should sum to 1, got {probs.sum()}"

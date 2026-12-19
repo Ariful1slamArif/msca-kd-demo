@@ -1,5 +1,7 @@
 # MSCA-KD: Imbalance-Aware Knowledge Distillation for Pediatric Periapical Radiograph Classification
 
+![Tests](https://github.com/Ariful1slamArif/msca-kd-demo/actions/workflows/check.yml/badge.svg)
+
 In-browser demo of MSCA-KD, a compact MSCA-MobileNetV4 student distilled from a ConvNeXt-Tiny teacher. It classifies pediatric periapical (IOPA) dental X-rays into five classes: Extraction, Caries, Crowned, Normal and Root canal.
 
 **Live demo:** https://ariful1slamarif.github.io/msca-kd-demo/
